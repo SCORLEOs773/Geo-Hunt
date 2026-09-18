@@ -61,9 +61,9 @@
     Correct Answers: {{ correctAnswers }} / {{ maxRounds }}
   </p>
   <p *ngIf="difficulty !== 'survival'">
-    Accuracy: {{ (correctAnswers / maxRounds) * 100 | number : "1.0-0" }}%
+    Accuracy: {{ (correctAnswers / maxRounds) * 100 | number: "1.0-0" }}%
   </p>
-  <p>Fastest Answer: {{ fastestTime / 1000 | number : "1.2-2" }} seconds</p>
+  <p>Fastest Answer: {{ fastestTime / 1000 | number: "1.2-2" }} seconds</p>
   <p *ngIf="difficulty === 'survival'">Best Streak: {{ bestStreak }}</p>
   <div class="btn-group">
     <button class="btn primary" (click)="startGame()">Retry</button>
@@ -93,7 +93,8 @@
   <div *ngIf="isLoading">🌍 Loading countries...</div>
 
   <div *ngIf="!isLoading">
-    <div id="map" style="height: 500px"></div>
+    <!-- <div id="map" style="height: 500px"></div> -->
+    <div id="map"></div>
     <div class="options">
       <p>Where is this location?</p>
       <button

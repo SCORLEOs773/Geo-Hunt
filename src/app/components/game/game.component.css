@@ -1,11 +1,22 @@
-:host {
+/* :host {
   display: block;
   height: 100vh;
   overflow: hidden;
+} */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
-#map {
+/* #map {
   height: 100vh;
+  width: 100%;
+} */
+#map {
+  height: min(500px, 50vh);
   width: 100%;
 }
 
@@ -98,7 +109,9 @@ button {
 .game-title {
   font-size: 3rem;
   color: #00ffe7;
-  text-shadow: 0 0 10px #00ffe7, 0 0 20px #00897b;
+  text-shadow:
+    0 0 10px #00ffe7,
+    0 0 20px #00897b;
   margin: 0;
 }
 
@@ -125,7 +138,9 @@ button {
   border-radius: 10px;
   margin: 1rem 0.5rem;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn:hover {
@@ -283,7 +298,9 @@ h2 {
   cursor: pointer;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
 }
 
 .home-btn:hover {

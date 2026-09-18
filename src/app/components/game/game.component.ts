@@ -18,10 +18,27 @@ interface Country {
   lng: number;
 }
 
+interface CountryAPIObject {
+  names: {
+    common: string;
+  };
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+}
+
 interface CountryAPIResponse {
-  name: { common: string };
-  latlng: [number, number];
-  flags: { png: string };
+  data: {
+    objects: CountryAPIObject[];
+    meta: {
+      total: number;
+      count: number;
+      limit: number;
+      offset: number;
+      more: boolean;
+    };
+  };
 }
 
 @Component({
@@ -32,6 +49,9 @@ interface CountryAPIResponse {
   styleUrls: ['./game.component.css'],
 })
 export class GameComponent implements AfterViewInit {
+  // private readonly apiKey = 'rc_live_a669ad4484e941a1a9e7796f77f8e30d';
+  private readonly apiKey = 'rc_live_a669ad4484e941a1a9e7796f77f8e30d';
+
   gameState: 'start' | 'playing' | 'gameover' = 'start';
   difficulty: 'easy' | 'medium' | 'hard' | 'survival' = 'medium';
   difficultySettings = {
@@ -115,35 +135,70 @@ export class GameComponent implements AfterViewInit {
 
   loadCountries(): void {
     this.isLoading = true;
-    this.http
-      .get<CountryAPIResponse[]>('https://restcountries.com/v3.1/all')
-      .subscribe(
-        (data) => {
-          this.countries = data
-            .filter((c) => c.latlng && c.latlng.length === 2)
-            .map((c) => ({
-              name: c.name.common,
-              lat: c.latlng[0],
-              lng: c.latlng[1],
-            }));
 
-          this.isLoading = false;
+    const allCountries: Country[] = [];
+    const limit = 100;
 
-          // Let Angular render the map div before initializing the map
-          setTimeout(() => {
-            this.initMap();
-            this.startGameRound();
-          });
-        },
-        (error) => {
-          console.error('Error loading countries:', error);
-          this.isLoading = false;
-          this.feedbackMessage =
-            '❌ Failed to load countries. Please try again.';
-          this.feedbackColor = 'red';
-          this.showFeedback = true;
-        }
-      );
+    const loadPage = (offset: number): void => {
+      const url =
+        `https://api.restcountries.com/countries/v5` +
+        `?limit=${limit}` +
+        `&offset=${offset}` +
+        `&response_fields=names.common,coordinates.lat,coordinates.lng`;
+
+      this.http
+        .get<CountryAPIResponse>(url, {
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+          },
+        })
+        .subscribe({
+          next: (response) => {
+            const countries = response.data.objects
+              .filter(
+                (c) =>
+                  c.names?.common &&
+                  typeof c.coordinates?.lat === 'number' &&
+                  typeof c.coordinates?.lng === 'number',
+              )
+              .map((c) => ({
+                name: c.names.common,
+                lat: c.coordinates.lat,
+                lng: c.coordinates.lng,
+              }));
+
+            allCountries.push(...countries);
+
+            if (response.data.meta.more) {
+              loadPage(offset + limit);
+            } else {
+              this.countries = allCountries;
+              this.isLoading = false;
+
+              console.log(
+                `Loaded ${this.countries.length} countries from REST Countries`,
+              );
+
+              // setTimeout(() => {
+              //   this.initMap();
+              //   this.startGameRound();
+              // });
+            }
+          },
+
+          error: (error) => {
+            console.error('Error loading countries:', error);
+
+            this.isLoading = false;
+            this.feedbackMessage =
+              '❌ Failed to load countries. Please try again.';
+            this.feedbackColor = 'red';
+            this.showFeedback = true;
+          },
+        });
+    };
+
+    loadPage(0);
   }
 
   shuffle(array: any[]): any[] {
@@ -229,7 +284,7 @@ export class GameComponent implements AfterViewInit {
     });
 
     L.marker([this.currentCountry.lat, this.currentCountry.lng]).addTo(
-      this.map
+      this.map,
     );
 
     // // ✅ Add white overlay to hide country label
